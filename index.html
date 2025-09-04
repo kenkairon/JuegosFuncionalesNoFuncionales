@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReqMaster - Juego de Requisitos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --success: #00b894;
+            --danger: #d63031;
+            --warning: #fdcb6e;
+            --info: #0984e3;
+            --dark: #2d3436;
+            --light: #dfe6e9;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--info));
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            padding: 20px 0;
+        }
+
+        .game-container {
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .game-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+            background: linear-gradient(45deg, var(--warning), var(--danger));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .game-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .stats-panel {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--warning);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .level-badge {
+            background: var(--success);
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-weight: bold;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            color: var(--dark);
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .requirement-text {
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .system-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .options-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-width: 180px;
+        }
+
+        .option-functional {
+            background: var(--success);
+            color: white;
+        }
+
+        .option-functional:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .option-nonfunctional {
+            background: var(--danger);
+            color: white;
+        }
+
+        .option-nonfunctional:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .feedback-container {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .feedback {
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 10px 25px;
+            border-radius: 50px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feedback.correct {
+            background: var(--success);
+            color: white;
+            opacity: 1;
+        }
+
+        .feedback.incorrect {
+            background: var(--danger);
+            color: white;
+            opacity: 1;
+        }
+
+        .progress-container {
+            background: rgba(255, 255, 255, 0.15);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--warning));
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .game-btn {
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 0 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .achievement {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            color: var(--dark);
+            transition: transform 0.3s;
+        }
+
+        .achievement:hover {
+            transform: scale(1.02);
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            color: var(--warning);
+        }
+
+        .achievement-content {
+            flex: 1;
+        }
+
+        .achievement-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .achievement-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .floating-icon {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0;
+            z-index: 10;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .options-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .option-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .requirement-text {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="game-container">
+            <!-- Encabezado -->
+            <div class="header">
+                <h1 class="game-title">ReqMaster</h1>
+                <p class="game-subtitle">¿Eres un maestro de los requisitos? ¡Demuéstralo!</p>
+            </div>
+
+            <!-- Panel de estadísticas -->
+            <div class="stats-panel">
+                <div class="stat">
+                    <div class="stat-value" id="score">0</div>
+                    <div class="stat-label">PUNTOS</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="combo">1x</div>
+                    <div class="stat-label">COMBO</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="correct">0</div>
+                    <div class="stat-label">CORRECTAS</div>
+                </div>
+                <div class="stat">
+                    <div class="level-badge" id="level">NIVEL 1</div>
+                </div>
+            </div>
+
+            <!-- Barra de progreso -->
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+            </div>
+
+            <!-- Tarjeta de juego -->
+            <div class="game-card">
+                <span class="system-badge" id="system-badge" style="background: #ffeaa7; color: #d35400;">Sistema</span>
+                <div class="requirement-text" id="requirement-text">
+                    ¡Haz clic en comenzar para iniciar el juego!
+                </div>
+
+                <div class="options-container">
+                    <button class="option-btn option-functional" id="btn-functional">
+                        <i class="fas fa-check-circle me-2"></i>Funcional
+                    </button>
+                    <button class="option-btn option-nonfunctional" id="btn-nonfunctional">
+                        <i class="fas fa-times-circle me-2"></i>No Funcional
+                    </button>
+                </div>
+            </div>
+
+            <!-- Retroalimentación -->
+            <div class="feedback-container">
+                <div class="feedback" id="feedback"></div>
+            </div>
+
+            <!-- Controles -->
+            <div class="text-center mt-4">
+                <button class="game-btn btn-primary" id="btn-start">
+                    <i class="fas fa-play me-2"></i>Comenzar
+                </button>
+                <button class="game-btn btn-secondary" id="btn-reset">
+                    <i class="fas fa-redo me-2"></i>Reiniciar
+                </button>
+            </div>
+
+            <!-- Logros -->
+            <div class="mt-5">
+                <h3 class="text-center mb-3"><i class="fas fa-trophy me-2"></i>Logros</h3>
+                <div class="achievement">
+                    <div class="achievement-icon"><i class="fas fa-medal"></i></div>
+                    <div class="achievement-content">
+                        <div class="achievement-title">Primeros pasos</div>
+                        <div class="achievement-description">Responde 5 requisitos correctamente</div>
+                    </div>
+                    <div class="achievement-status" id="achievement-1"><i class="fas fa-lock"
+                            style="color: #d63031;"></i></div>
+                </div>
+
+                <div class="achievement">
+                    <div class="achievement-icon"><i class="fas fa-star"></i></div>
+                    <div class="achievement-content">
+                        <div class="achievement-title">Combo Master</div>
+                        <div class="achievement-description">Consigue un combo de 5 respuestas correctas seguidas</div>
+                    </div>
+                    <div class="achievement-status" id="achievement-2"><i class="fas fa-lock"
+                            style="color: #d63031;"></i></div>
+                </div>
+
+                <div class="achievement">
+                    <div class="achievement-icon"><i class="fas fa-crown"></i></div>
+                    <div class="achievement-content">
+                        <div class="achievement-title">Experto en Requisitos</div>
+                        <div class="achievement-description">Responde 20 requisitos correctamente</div>
+                    </div>
+                    <div class="achievement-status" id="achievement-3"><i class="fas fa-lock"
+                            style="color: #d63031;"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Base de datos de requisitos
+        const requirements = [
+            {
+                text: "El sistema debe permitir tomar pedidos desde tablets/mesas",
+                type: "functional",
+                system: "Restaurante"
+            },
+            {
+                text: "El sistema debe tener sincronización en tiempo real",
+                type: "non-functional",
+                system: "Restaurante"
+            },
+            {
+                text: "El sistema debe agendar citas con recordatorios automáticos",
+                type: "functional",
+                system: "Clínica Médica"
+            },
+            {
+                text: "El sistema debe cumplir con normativas HIPAA/GDPR de seguridad",
+                type: "non-functional",
+                system: "Clínica Médica"
+            },
+            {
+                text: "El sistema debe validar acceso con huella/tarjeta RFID",
+                type: "functional",
+                system: "Control de Acceso"
+            },
+            {
+                text: "El sistema debe tener un tiempo de respuesta menor a 2 segundos",
+                type: "non-functional",
+                system: "Control de Acceso"
+            },
+            {
+                text: "El sistema debe permitir la selección de asientos en tiempo real",
+                type: "functional",
+                system: "Cine"
+            },
+            {
+                text: "El sistema debe soportar picos de tráfico durante estrenos importantes",
+                type: "non-functional",
+                system: "Cine"
+            },
+            {
+                text: "El sistema debe permitir la creación de tableros Kanban",
+                type: "functional",
+                system: "Gestión de Proyectos"
+            },
+            {
+                text: "El sistema debe proveer notificaciones en tiempo real",
+                type: "non-functional",
+                system: "Gestión de Proyectos"
+            },
+            {
+                text: "El sistema debe monitorear y registrar ritmo cardíaco continuamente",
+                type: "functional",
+                system: "Salud Wearable"
+            },
+            {
+                text: "El sistema debe optimizar el consumo de batería para mayor duración",
+                type: "non-functional",
+                system: "Salud Wearable"
+            },
+            {
+                text: "El sistema debe generar reportes de ventas diarias",
+                type: "functional",
+                system: "Restaurante"
+            },
+            {
+                text: "El sistema debe tener una interfaz intuitiva para usuarios no técnicos",
+                type: "non-functional",
+                system: "Gestión de Proyectos"
+            },
+            {
+                text: "El sistema debe permitir la impresión de facturas",
+                type: "functional",
+                system: "Cine"
+            },
+            {
+                text: "El sistema debe garantizar una disponibilidad del 99.9%",
+                type: "non-functional",
+                system: "Control de Acceso"
+            }
+        ];
+
+        // Variables del juego
+        let score = 0;
+        let correctAnswers = 0;
+        let currentCombo = 1;
+        let currentLevel = 1;
+        let gameActive = false;
+        let currentRequirement = null;
+        let usedRequirements = [];
+
+        // Elementos DOM
+        const scoreElement = document.getElementById('score');
+        const comboElement = document.getElementById('combo');
+        const correctElement = document.getElementById('correct');
+        const levelElement = document.getElementById('level');
+        const progressBar = document.getElementById('progress-bar');
+        const requirementText = document.getElementById('requirement-text');
+        const systemBadge = document.getElementById('system-badge');
+        const btnFunctional = document.getElementById('btn-functional');
+        const btnNonFunctional = document.getElementById('btn-nonfunctional');
+        const btnStart = document.getElementById('btn-start');
+        const btnReset = document.getElementById('btn-reset');
+        const feedbackElement = document.getElementById('feedback');
+
+        // Inicializar el juego
+        function initGame() {
+            btnStart.addEventListener('click', startGame);
+            btnReset.addEventListener('click', resetGame);
+            btnFunctional.addEventListener('click', () => checkAnswer('functional'));
+            btnNonFunctional.addEventListener('click', () => checkAnswer('non-functional'));
+
+            // Deshabilitar botones de respuesta al inicio
+            btnFunctional.disabled = true;
+            btnNonFunctional.disabled = true;
+        }
+
+        // Comenzar el juego
+        function startGame() {
+            gameActive = true;
+            score = 0;
+            correctAnswers = 0;
+            currentCombo = 1;
+            currentLevel = 1;
+            usedRequirements = [];
+
+            updateUI();
+            nextRequirement();
+
+            btnStart.disabled = true;
+            btnFunctional.disabled = false;
+            btnNonFunctional.disabled = false;
+
+            // Animación de inicio
+            document.querySelector('.game-card').style.animation = 'pulse 0.5s';
+            setTimeout(() => {
+                document.querySelector('.game-card').style.animation = '';
+            }, 500);
+        }
+
+        // Reiniciar el juego
+        function resetGame() {
+            gameActive = false;
+            requirementText.textContent = "¡Haz clic en comenzar para iniciar el juego!";
+            systemBadge.textContent = "Sistema";
+            systemBadge.style.backgroundColor = "#ffeaa7";
+            systemBadge.style.color = "#d35400";
+
+            feedbackElement.classList.remove('correct', 'incorrect');
+
+            btnStart.disabled = false;
+            btnFunctional.disabled = true;
+            btnNonFunctional.disabled = true;
+
+            // Reiniciar logros visualmente
+            document.querySelectorAll('.achievement-status').forEach(el => {
+                el.innerHTML = '<i class="fas fa-lock" style="color: #d63031;"></i>';
+            });
+        }
+
+        // Siguiente requisito
+        function nextRequirement() {
+            if (!gameActive) return;
+
+            // Reiniciar feedback
+            feedbackElement.classList.remove('correct', 'incorrect');
+
+            // Obtener un requisito aleatorio no usado
+            let availableRequirements = requirements.filter(req => !usedRequirements.includes(req.text));
+
+            if (availableRequirements.length === 0) {
+                // Si todos los requisitos han sido usados, reiniciar
+                usedRequirements = [];
+                availableRequirements = requirements;
+            }
+
+            const randomIndex = Math.floor(Math.random() * availableRequirements.length);
+            currentRequirement = availableRequirements[randomIndex];
+            usedRequirements.push(currentRequirement.text);
+
+            // Actualizar UI
+            requirementText.textContent = currentRequirement.text;
+            systemBadge.textContent = currentRequirement.system;
+
+            // Asignar color según el sistema
+            const systemColors = {
+                "Restaurante": ["#ffeaa7", "#d35400"],
+                "Clínica Médica": ["#d1e7ff", "#2980b9"],
+                "Control de Acceso": ["#d4edda", "#27ae60"],
+                "Cine": ["#f8d7da", "#c7254e"],
+                "Gestión de Proyectos": ["#e0d6ff", "#6f42c1"],
+                "Salud Wearable": ["#d1ecf1", "#17a2b8"]
+            };
+
+            if (systemColors[currentRequirement.system]) {
+                systemBadge.style.backgroundColor = systemColors[currentRequirement.system][0];
+                systemBadge.style.color = systemColors[currentRequirement.system][1];
+            }
+
+            // Actualizar barra de progreso
+            const progress = (correctAnswers / 20) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Verificar logros
+            checkAchievements();
+        }
+
+        // Comprobar respuesta
+        function checkAnswer(answer) {
+            if (!gameActive || !currentRequirement) return;
+
+            const isCorrect = answer === currentRequirement.type;
+
+            if (isCorrect) {
+                // Respuesta correcta
+                score += 10 * currentCombo;
+                correctAnswers++;
+                currentCombo++;
+
+                feedbackElement.textContent = "¡Correcto!";
+                feedbackElement.classList.remove('incorrect');
+                feedbackElement.classList.add('correct');
+
+                // Efecto visual de partículas
+                createFloatingIcon('✔️', 'success');
+            } else {
+                // Respuesta incorrecta
+                currentCombo = 1;
+
+                feedbackElement.textContent = "Incorrecto. Inténtalo de nuevo.";
+                feedbackElement.classList.remove('correct');
+                feedbackElement.classList.add('incorrect');
+
+                // Efecto visual de partículas
+                createFloatingIcon('❌', 'danger');
+            }
+
+            // Actualizar nivel
+            if (correctAnswers >= 15) {
+                currentLevel = 3;
+            } else if (correctAnswers >= 8) {
+                currentLevel = 2;
+            } else {
+                currentLevel = 1;
+            }
+
+            updateUI();
+
+            // Siguiente requisito después de un breve retraso
+            setTimeout(nextRequirement, 1500);
+        }
+
+        // Actualizar la interfaz de usuario
+        function updateUI() {
+            scoreElement.textContent = score;
+            comboElement.textContent = `${currentCombo}x`;
+            correctElement.textContent = correctAnswers;
+            levelElement.textContent = `NIVEL ${currentLevel}`;
+        }
+
+        // Comprobar logros
+        function checkAchievements() {
+            // Logro 1: Primeros pasos (5 correctas)
+            if (correctAnswers >= 5) {
+                document.getElementById('achievement-1').innerHTML = '<i class="fas fa-unlock" style="color: #00b894;"></i>';
+            }
+
+            // Logro 2: Combo Master (combo de 5)
+            if (currentCombo >= 5) {
+                document.getElementById('achievement-2').innerHTML = '<i class="fas fa-unlock" style="color: #00b894;"></i>';
+            }
+
+            // Logro 3: Experto en Requisitos (20 correctas)
+            if (correctAnswers >= 20) {
+                document.getElementById('achievement-3').innerHTML = '<i class="fas fa-unlock" style="color: #00b894;"></i>';
+
+                // Fin del juego
+                gameActive = false;
+                setTimeout(() => {
+                    alert("¡Felicidades! Has completado el juego y demostrado ser un Experto en Requisitos.");
+                    resetGame();
+                }, 1000);
+            }
+        }
+
+        // Crear iconos flotantes para efectos visuales
+        function createFloatingIcon(icon, type) {
+            const floatingIcon = document.createElement('div');
+            floatingIcon.className = 'floating-icon';
+            floatingIcon.innerHTML = icon;
+            floatingIcon.style.fontSize = '2rem';
+
+            if (type === 'success') {
+                floatingIcon.style.color = '#00b894';
+            } else {
+                floatingIcon.style.color = '#d63031';
+            }
+
+            // Posición aleatoria
+            const xPos = Math.random() * 80 + 10;
+            floatingIcon.style.left = `${xPos}%`;
+            floatingIcon.style.top = '50%';
+
+            document.querySelector('.game-card').appendChild(floatingIcon);
+
+            // Animación
+            floatingIcon.style.animation = 'floatUp 1s forwards';
+
+            // Eliminar después de la animación
+            setTimeout(() => {
+                floatingIcon.remove();
+            }, 1000);
+        }
+
+        // Inicializar el juego cuando se cargue la página
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+
+</html>
